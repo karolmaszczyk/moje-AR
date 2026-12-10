@@ -40,11 +40,11 @@
         renderer="colorManagement: true;">
 
         <a-assets timeout="20000">
-            <a-asset-item id="model-3d" src="model.glb"></a-asset-item>
+            <a-asset-item id="model-3d" src="low_poly_car_-_chevrolet_c10_pickup_1963.glb"></a-asset-item>
         </a-assets>
 
         <a-marker id="marker" type="pattern" url="pattern-marker-3.patt">
-            <a-entity id="kontener-skali" scale="5 5 5">
+            <a-entity id="kontener-skali" scale="1 1 1">
                 <a-gltf-model
                     id="obiekt"
                     src="#model-3d"
@@ -100,19 +100,30 @@
             const mesh = obiektEl.getObject3D("mesh");
             if (!mesh) return;
             mesh.position.set(0, 0, 0);
+            mesh.scale.set(1, 1, 1);
             const parent = mesh.parent;
             mesh.parent = null;
             mesh.updateMatrixWorld(true);
             const box = new THREE.Box3().setFromObject(mesh);
-            mesh.parent = parent;
-            mesh.updateMatrixWorld(true);
 
             if (!box.isEmpty()) {
-                const center = box.getCenter(new THREE.Vector3());
+                const size = box.getSize(new THREE.Vector3());
+                const maxDim = Math.max(size.x, size.y, size.z);
+                const targetSize = 1.5;
+                const scaleFactor = maxDim > 0 ? targetSize / maxDim : 1;
+
+                mesh.scale.setScalar(scaleFactor);
+                mesh.updateMatrixWorld(true);
+
+                const scaledBox = new THREE.Box3().setFromObject(mesh);
+                const center = scaledBox.getCenter(new THREE.Vector3());
                 mesh.position.x = -center.x;
                 mesh.position.z = -center.z;
-                mesh.position.y = -box.min.y + 0.05;
+                mesh.position.y = -scaledBox.min.y + 0.05;
             }
+
+            mesh.parent = parent;
+            mesh.updateMatrixWorld(true);
         });
 
         markerEl.addEventListener("markerFound", () => {
@@ -124,7 +135,7 @@
         });
 
         obiektEl.addEventListener("model-error", () => {
-            statusEl.textContent = "Brak lub błąd pliku model.glb w repozytorium";
+            statusEl.textContent = "Brak lub błąd pliku low_poly_car_-_chevrolet_c10_pickup_1963.glb w repozytorium";
         });
     </script>
 </body>
