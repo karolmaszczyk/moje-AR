@@ -15,9 +15,6 @@
             overflow: hidden;
             font-family: system-ui, sans-serif;
         }
-        video {
-            object-fit: contain !important;
-        }
         #status {
             position: fixed;
             top: 12px;
@@ -39,7 +36,7 @@
     <a-scene
         embedded
         vr-mode-ui="enabled: false"
-        arjs="sourceType: webcam; sourceWidth: 1280; sourceHeight: 720; displayWidth: 1280; displayHeight: 720; debugUIEnabled: false;"
+        arjs="sourceType: webcam; debugUIEnabled: false;"
         renderer="colorManagement: true;">
 
         <a-assets timeout="20000">
@@ -68,7 +65,7 @@
         // "brak" | "obrot" | "unoszenie" | "pulsowanie" | "skakanie"
         // ============================================================
         const ANIMACJA = {
-            rodzaj: "brak",
+            rodzaj: "skakanie",
             czasMs: 4000,
             sila: 0.4
         };
@@ -101,12 +98,20 @@
 
         obiektEl.addEventListener("model-loaded", () => {
             const mesh = obiektEl.getObject3D("mesh");
-            if (mesh) {
-                const box = new THREE.Box3().setFromObject(mesh);
+            if (!mesh) return;
+            mesh.position.set(0, 0, 0);
+            const parent = mesh.parent;
+            mesh.parent = null;
+            mesh.updateMatrixWorld(true);
+            const box = new THREE.Box3().setFromObject(mesh);
+            mesh.parent = parent;
+            mesh.updateMatrixWorld(true);
+
+            if (!box.isEmpty()) {
                 const center = box.getCenter(new THREE.Vector3());
-                mesh.position.x -= center.x;
-                mesh.position.z -= center.z;
-                mesh.position.y += (center.y - box.min.y) + 0.25;
+                mesh.position.x = -center.x;
+                mesh.position.z = -center.z;
+                mesh.position.y = -box.min.y + 0.05;
             }
         });
 
